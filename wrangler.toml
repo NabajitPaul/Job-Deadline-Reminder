@@ -1,0 +1,41 @@
+name = "smart-job-reminder"
+main = "worker/src/index.ts"
+compatibility_date = "2025-09-01"
+
+# One deployment serves both the PWA (static assets, free + unlimited) and the API.
+# Only /api/* requests run the Worker code.
+[assets]
+directory = "./web/dist"
+binding = "ASSETS"
+not_found_handling = "single-page-application"
+run_worker_first = ["/api/*"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "job-reminder"
+# Replace with the id printed by `wrangler d1 create job-reminder`
+# (or copy it from the Cloudflare dashboard > Storage & Databases > D1).
+database_id = "672325db-a33a-48f7-91ec-abaee0390a1a"
+migrations_dir = "worker/migrations"
+
+# Server-side scheduler. Runs even when the app is closed. Free plan allows cron triggers.
+[triggers]
+# Every minute: reminders and alarms (so they go out at the chosen minute). Every 2 minutes: Google Calendar sync.
+crons = ["* * * * *", "*/2 * * * *"]
+
+[vars]
+# Firebase project id (Firebase console > Project settings > General). Used to verify login tokens.
+FIREBASE_PROJECT_ID = "job-reminder-b04fb"
+# Max automatic webpage extractions per user per day (protects the free quota).
+DAILY_EXTRACT_LIMIT = "40"
+# Public address of this app. Also used for the Google Calendar sign-in return address.
+APP_URL = "https://smart-job-reminder.jobs-reminder.workers.dev"
+
+# Optional: uncomment to let the extractor ask Cloudflare Workers AI (free daily allowance)
+# for help when the built-in rules find no deadline. Its answers are always verified
+# against the page text before being shown.
+# [ai]
+# binding = "AI"
+
+[observability]
+enabled = true

@@ -1,0 +1,21 @@
+{
+  "name": "smart-job-reminder",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Government job & exam deadline reminder PWA (React + Cloudflare Workers + D1 + Firebase Auth + Web Push)",
+  "workspaces": ["worker", "web"],
+  "scripts": {
+    "build": "npm run build -w web",
+    "typecheck": "npm run typecheck -w worker && npm run typecheck -w web",
+    "test": "npm run test -w worker && npm run test -w web",
+    "test:e2e": "node scripts/e2e.mjs",
+    "db:local": "wrangler d1 migrations apply job-reminder --local",
+    "db:remote": "wrangler d1 migrations apply job-reminder --remote",
+    "dev:api": "wrangler dev",
+    "dev:web": "npm run dev -w web",
+    "deploy": "npm run build && wrangler deploy"
+  },
+  "devDependencies": {
+    "wrangler": "^4.0.0"
+  }
+}
